@@ -1,1092 +1,546 @@
-\# Day 6 – Workflows, Planning and LangGraph
+# Day 6 – Workflows, Planning and LangGraph
+## EcomAgent AI – AI Agents Workshop
 
-\## EcomAgent AI – AI Agents Workshop
+**Level:** 3 – Multi-Agent Systems  
+**Workshop:** One Person Company – AI Agents Workshop  
+**Project:** EcomAgent AI  
+**Business Example:** TechZone Store  
+**Development Environment:** Google Colab
 
+---
 
-
-\*\*Level:\*\* 3 – Multi-Agent Systems  
-
-\*\*Workshop:\*\* One Person Company – AI Agents Workshop  
-
-\*\*Project:\*\* EcomAgent AI  
-
-\*\*Business Example:\*\* TechZone Store  
-
-\*\*Development Environment:\*\* Google Colab
-
-
-
-\---
-
-
-
-\## 1. Overview
-
-
+## 1. Overview
 
 Day 6 focuses on understanding how AI workflows are designed, how agents plan their actions, and how LangGraph can organize multiple steps into a structured workflow.
 
-
-
 Until Day 5, we worked with individual AI agents that could answer questions and use tools. As an AI automation system grows, handling every customer request through one agent becomes difficult.
-
-
 
 To solve this, we introduce workflow-based routing.
 
-
-
 In EcomAgent AI, customer messages are classified into different categories and routed to specialized agents.
-
-
 
 The main objective is to build an e-commerce AI assistant that can handle:
 
-
-
-\- Product information
-
-\- Order enquiries
-
-\- Customer support
-
-\- Order status
-
-
+- Product information
+- Order enquiries
+- Customer support
+- Order status
 
 We implement the concepts in two separate practical notebooks.
 
+---
 
+## 2. Topics Covered on Day 6
 
-\---
+### 2.1 Workflows vs Agents
 
-
-
-\## 2. Topics Covered on Day 6
-
-
-
-\### 2.1 Workflows vs Agents
-
-
-
-\*\*Workflow\*\*
-
-
+**Workflow**
 
 A workflow is a predefined sequence of steps. The developer controls which step executes and what happens next.
 
-
-
 Example:
-
-
 
 Customer Message → Classify → Handle Request → Return Response
 
-
-
-\*\*Agent\*\*
-
-
+**Agent**
 
 An AI agent can decide which tools to use and what actions to take based on the customer's request.
 
-
-
 Example:
-
-
 
 A customer asks about a product, and the agent decides to use a product-search tool to retrieve the information.
 
-
-
-\*\*Key Difference\*\*
-
-
+**Key Difference**
 
 | Workflow | Agent |
-
 |---|---|
-
 | Developer controls the path | Model decides actions at runtime |
-
 | Predictable execution | More flexible execution |
-
 | Suitable for fixed processes | Suitable for tasks requiring judgement |
-
 | Uses predefined steps | Can select and use tools |
 
-
-
-\*\*Important Concept:\*\*
-
-
+**Important Concept:**
 
 The common architecture is:
 
-
-
 Workflow on the outside + Agents on the inside.
-
-
 
 The workflow controls the major steps, while agents handle tasks that require flexibility and judgement.
 
-
-
-\### 2.2 Planning Techniques
-
-
+### 2.2 Planning Techniques
 
 Three important planning techniques were discussed.
 
-
-
-\*\*1. Chain-of-Thought (CoT)\*\*
-
-
+**1. Chain-of-Thought (CoT)**
 
 The model is prompted to reason through a problem step by step before producing an answer.
 
-
-
 Suitable for reasoning and logic tasks.
 
-
-
-\*\*2. ReAct\*\*
-
-
+**2. ReAct**
 
 ReAct stands for Reasoning and Acting.
 
-
-
 It follows the cycle:
-
-
 
 Think → Act → Observe → Repeat
 
-
-
 The agent decides which tool to use, observes the result and determines its next action.
 
-
-
-\*\*3. Plan-and-Execute\*\*
-
-
+**3. Plan-and-Execute**
 
 The model first creates a complete plan and then executes each step.
 
-
-
 Process:
 
-
-
-1\. Create a plan.
-
-2\. Execute the planned steps.
-
-3\. Check the results.
-
-
+1. Create a plan.
+2. Execute the planned steps.
+3. Check the results.
 
 Suitable for complex tasks involving multiple operations.
 
-
-
-\### 2.3 Router in Plain Python
-
-
+### 2.3 Router in Plain Python
 
 Before implementing LangGraph, we can build a simple router using structured output and Python conditional statements.
 
-
-
 The LLM classifies the customer message, and Python uses `if`, `elif` and `else` to select the appropriate path.
-
-
 
 Example:
 
-
-
 ```python
-
 if intent == "product":
-
-&#x20;   return "Product Information"
-
-
+    return "Product Information"
 
 elif intent == "order":
-
-&#x20;   return "Order Assistance"
-
-
+    return "Order Assistance"
 
 elif intent == "support":
-
-&#x20;   return "Customer Support"
-
-
+    return "Customer Support"
 
 else:
-
-&#x20;   return "Other Request"
-
+    return "Other Request"
 ```
-
-
 
 This demonstrates how customer messages can be classified and routed without requiring a graph.
 
-
-
-\### 2.4 LangGraph State
-
-
+### 2.4 LangGraph State
 
 State is a shared dictionary that carries information between different workflow steps.
 
-
-
 We define the state using `TypedDict`.
-
-
 
 Example:
 
-
-
 ```python
-
 class EcommerceState(TypedDict):
-
-&#x20;   message: str
-
-&#x20;   intent: str
-
-&#x20;   reply: str
-
+    message: str
+    intent: str
+    reply: str
 ```
 
+**State fields:**
 
-
-\*\*State fields:\*\*
-
-
-
-\- `message`: Customer's original message.
-
-\- `intent`: Classification result.
-
-\- `reply`: Response generated by the workflow.
-
-
+- `message`: Customer's original message.
+- `intent`: Classification result.
+- `reply`: Response generated by the workflow.
 
 Each node reads the current state and returns only the fields it updates.
 
+### 2.5 Nodes and Edges
 
+**Node:** A step in the workflow, generally implemented as a Python function.
 
-\### 2.5 Nodes and Edges
-
-
-
-\*\*Node:\*\* A step in the workflow, generally implemented as a Python function.
-
-
-
-\*\*Edge:\*\* A connection that defines which node executes next.
-
-
+**Edge:** A connection that defines which node executes next.
 
 LangGraph uses:
 
+- `StateGraph()` – Creates a graph using the defined state.
+- `add_node()` – Adds workflow steps.
+- `add_edge()` – Connects workflow steps.
+- `START` – Defines the starting point.
+- `END` – Defines the ending point.
+- `compile()` – Compiles the workflow before execution.
+- `invoke()` – Executes the workflow.
 
-
-\- `StateGraph()` – Creates a graph using the defined state.
-
-\- `add\_node()` – Adds workflow steps.
-
-\- `add\_edge()` – Connects workflow steps.
-
-\- `START` – Defines the starting point.
-
-\- `END` – Defines the ending point.
-
-\- `compile()` – Compiles the workflow before execution.
-
-\- `invoke()` – Executes the workflow.
-
-
-
-\### 2.6 Conditional Edges
-
-
+### 2.6 Conditional Edges
 
 Conditional edges allow the graph to choose the next node based on the current state.
 
-
-
 Example:
 
-
-
 ```python
-
-builder.add\_conditional\_edges(
-
-&#x20;   "classify",
-
-&#x20;   route,
-
-&#x20;   {
-
-&#x20;       "product": "product",
-
-&#x20;       "order": "order",
-
-&#x20;       "support": "support",
-
-&#x20;       "status": "status",
-
-&#x20;       "other": "other"
-
-&#x20;   }
-
+builder.add_conditional_edges(
+    "classify",
+    route,
+    {
+        "product": "product",
+        "order": "order",
+        "support": "support",
+        "status": "status",
+        "other": "other"
+    }
 )
-
 ```
-
-
 
 The routing function reads the intent and returns the corresponding label.
 
-
-
-\### 2.7 Visualizing and Streaming Graph Execution
-
-
+### 2.7 Visualizing and Streaming Graph Execution
 
 LangGraph provides methods to understand and observe workflow execution.
 
-
-
-\*\*Graph Visualization\*\*
-
-
+**Graph Visualization**
 
 ```python
-
 display(
-
-&#x20;   Image(graph.get\_graph().draw\_mermaid\_png())
-
+    Image(graph.get_graph().draw_mermaid_png())
 )
-
 ```
-
-
 
 This displays the workflow as a graph.
 
-
-
-\*\*Streaming\*\*
-
-
+**Streaming**
 
 ```python
-
 for step in graph.stream(
-
-&#x20;   {"message": "Hello"},
-
-&#x20;   stream\_mode="updates"
-
+    {"message": "Hello"},
+    stream_mode="updates"
 ):
-
-&#x20;   print(step)
-
+    print(step)
 ```
-
-
 
 Streaming displays updates as individual nodes execute.
 
-
-
-\### 2.8 Agents Inside a Workflow
-
-
+### 2.8 Agents Inside a Workflow
 
 A workflow can contain multiple specialized agents.
 
-
-
 Instead of asking one agent to handle everything, we can create separate agents for different responsibilities.
-
-
 
 The workflow first classifies the message and then routes it to the appropriate agent.
 
-
-
 This is the main concept implemented in EcomAgent AI Part 2.
 
+---
 
-
-\---
-
-
-
-\## 3. Project Implementation – EcomAgent AI
-
-
+## 3. Project Implementation – EcomAgent AI
 
 We adapted the Day 6 bakery workflow example to an e-commerce business.
 
-
-
-\*\*Business:\*\* TechZone Store
-
-
+**Business:** TechZone Store
 
 The system classifies incoming customer messages into five categories:
 
-
-
 | Intent | Responsibility |
-
 |---|---|
-
 | `product` | Product details, prices and availability |
-
 | `order` | Purchase enquiries and order assistance |
-
 | `support` | Returns, refunds, policies and complaints |
-
 | `status` | Existing order and shipment tracking |
-
 | `other` | Greetings and unrelated requests |
 
+---
 
+## 4. Practical 1 – Basic E-commerce Workflow
 
-\---
+**Notebook:** `task6_part1.ipynb`
 
-
-
-\## 4. Practical 1 – Basic E-commerce Workflow
-
-
-
-\*\*Notebook:\*\* `task6\_part1.ipynb`
-
-
-
-\### Objective
-
-
+### Objective
 
 Build a basic e-commerce workflow using a Groq LLM, structured output, Python routing and LangGraph.
 
+### Implementation Steps
 
+1. Install the required packages.
+2. Import libraries and configure the Groq API key.
+3. Initialize the Groq LLM.
+4. Define structured output using Pydantic.
+5. Classify customer messages.
+6. Implement basic Python routing.
+7. Define the workflow state using `TypedDict`.
+8. Create workflow nodes.
+9. Build and compile the LangGraph.
+10. Execute and visualize the workflow.
+11. Stream workflow execution.
 
-\### Implementation Steps
-
-
-
-1\. Install the required packages.
-
-2\. Import libraries and configure the Groq API key.
-
-3\. Initialize the Groq LLM.
-
-4\. Define structured output using Pydantic.
-
-5\. Classify customer messages.
-
-6\. Implement basic Python routing.
-
-7\. Define the workflow state using `TypedDict`.
-
-8\. Create workflow nodes.
-
-9\. Build and compile the LangGraph.
-
-10\. Execute and visualize the workflow.
-
-11\. Stream workflow execution.
-
-
-
-\### Workflow Architecture
-
-
+### Workflow Architecture
 
 ```text
-
-&#x20;       START
-
-&#x20;         |
-
-&#x20;         v
-
-&#x20;     Classifier
-
-&#x20;         |
-
-&#x20;         v
-
-&#x20;      Respond
-
-&#x20;         |
-
-&#x20;         v
-
-&#x20;        END
-
+        START
+          |
+          v
+      Classifier
+          |
+          v
+       Respond
+          |
+          v
+         END
 ```
 
+### Technologies Used
 
+- Python
+- LangChain
+- LangChain-Groq
+- Groq LLM
+- Pydantic
+- LangGraph
+- Google Colab
 
-\### Technologies Used
+### Key Learning Outcomes
 
+- Understanding structured output.
+- Classifying customer messages.
+- Implementing conditional logic using Python.
+- Understanding LangGraph state.
+- Creating nodes and edges.
+- Compiling and executing a graph.
+- Visualizing and streaming workflow execution.
 
+---
 
-\- Python
+## 5. Practical 2 – Specialized AI Agents with LangGraph
 
-\- LangChain
+**Notebook:** `task6_part2.ipynb`
 
-\- LangChain-Groq
-
-\- Groq LLM
-
-\- Pydantic
-
-\- LangGraph
-
-\- Google Colab
-
-
-
-\### Key Learning Outcomes
-
-
-
-\- Understanding structured output.
-
-\- Classifying customer messages.
-
-\- Implementing conditional logic using Python.
-
-\- Understanding LangGraph state.
-
-\- Creating nodes and edges.
-
-\- Compiling and executing a graph.
-
-\- Visualizing and streaming workflow execution.
-
-
-
-\---
-
-
-
-\## 5. Practical 2 – Specialized AI Agents with LangGraph
-
-
-
-\*\*Notebook:\*\* `task6\_part2.ipynb`
-
-
-
-\### Objective
-
-
+### Objective
 
 Build an advanced e-commerce workflow using multiple specialized AI agents and LangGraph conditional routing.
 
+### Specialized Agents
 
-
-\### Specialized Agents
-
-
-
-\*\*1. Product Information Agent\*\*
-
-
+**1. Product Information Agent**
 
 Responsibilities:
-
-\- Retrieve product information.
-
-\- Check product prices.
-
-\- Provide product descriptions.
-
-\- Check product availability.
-
-
+- Retrieve product information.
+- Check product prices.
+- Provide product descriptions.
+- Check product availability.
 
 Tool:
+- `get_product_info`
 
-\- `get\_product\_info`
-
-
-
-\*\*2. Order Enquiry Agent\*\*
-
-
+**2. Order Enquiry Agent**
 
 Responsibilities:
-
-\- Handle purchase enquiries.
-
-\- Help customers with product selection.
-
-\- Check product details and availability.
-
-\- Record purchase assistance requests.
-
-
+- Handle purchase enquiries.
+- Help customers with product selection.
+- Check product details and availability.
+- Record purchase assistance requests.
 
 Tools:
+- `get_product_info`
+- `log_support_request`
 
-\- `get\_product\_info`
-
-\- `log\_support\_request`
-
-
-
-\*\*3. Customer Support Agent\*\*
-
-
+**3. Customer Support Agent**
 
 Responsibilities:
-
-\- Handle return enquiries.
-
-\- Answer refund questions.
-
-\- Explain store policies.
-
-\- Record customer complaints.
-
-
+- Handle return enquiries.
+- Answer refund questions.
+- Explain store policies.
+- Record customer complaints.
 
 Tools:
+- `get_store_policy`
+- `log_support_request`
 
-\- `get\_store\_policy`
-
-\- `log\_support\_request`
-
-
-
-\*\*4. Order Status Agent\*\*
-
-
+**4. Order Status Agent**
 
 Responsibilities:
-
-\- Check existing order information.
-
-\- Retrieve shipment status.
-
-\- Ask for required verification details.
-
-
+- Check existing order information.
+- Retrieve shipment status.
+- Ask for required verification details.
 
 Tool:
+- `check_order_status`
 
-\- `check\_order\_status`
-
-
-
-\*\*5. Other Node\*\*
-
-
+**5. Other Node**
 
 Handles greetings and unrelated customer messages with a default response.
 
-
-
-\### Workflow Architecture
-
-
+### Workflow Architecture
 
 ```text
-
-&#x20;            START
-
-&#x20;              |
-
-&#x20;              v
-
-&#x20;       Intent Classifier
-
-&#x20;              |
-
-&#x20;              v
-
-&#x20;      Conditional Routing
-
-&#x20;              |
-
-&#x20;     +--------+--------+
-
-&#x20;     |        |        |
-
-&#x20;     v        v        v
-
-&#x20;  Product   Order   Support
-
-&#x20;   Agent    Agent    Agent
-
-&#x20;     |        |        |
-
-&#x20;     +--------+--------+
-
-&#x20;              |
-
-&#x20;         Status Agent
-
-&#x20;         (separate route)
-
-&#x20;              |
-
-&#x20;            Other
-
-&#x20;         (separate route)
-
-&#x20;              |
-
-&#x20;              v
-
-&#x20;             END
-
+             START
+               |
+               v
+        Intent Classifier
+               |
+               v
+       Conditional Routing
+               |
+      +--------+--------+
+      |        |        |
+      v        v        v
+   Product   Order   Support
+    Agent    Agent    Agent
+      |        |        |
+      +--------+--------+
+               |
+          Status Agent
+          (separate route)
+               |
+             Other
+          (separate route)
+               |
+               v
+              END
 ```
-
-
 
 The actual graph has five separate routes from the classifier: product, order, support, status and other. Each route ends after returning its response.
 
+### Implementation Steps
 
+1. Install the required packages.
+2. Configure the Groq API key.
+3. Initialize the Groq LLM.
+4. Import LangGraph and LangChain components.
+5. Define the workflow state.
+6. Define the customer intent schema.
+7. Create specialized agent prompts.
+8. Create the four AI agents.
+9. Define workflow nodes.
+10. Implement conditional routing.
+11. Build and compile the graph.
+12. Visualize the workflow.
+13. Test customer messages using streaming.
 
-\### Implementation Steps
+### Technologies Used
 
+- Python
+- LangChain
+- LangChain-Groq
+- Groq LLM
+- Pydantic
+- LangGraph
+- Google Colab
 
+### Key Learning Outcomes
 
-1\. Install the required packages.
+- Creating specialized AI agents.
+- Integrating tools with agents.
+- Implementing intent-based routing.
+- Using conditional edges.
+- Combining workflows with agents.
+- Visualizing and streaming multi-path graph execution.
 
-2\. Configure the Groq API key.
+---
 
-3\. Initialize the Groq LLM.
-
-4\. Import LangGraph and LangChain components.
-
-5\. Define the workflow state.
-
-6\. Define the customer intent schema.
-
-7\. Create specialized agent prompts.
-
-8\. Create the four AI agents.
-
-9\. Define workflow nodes.
-
-10\. Implement conditional routing.
-
-11\. Build and compile the graph.
-
-12\. Visualize the workflow.
-
-13\. Test customer messages using streaming.
-
-
-
-\### Technologies Used
-
-
-
-\- Python
-
-\- LangChain
-
-\- LangChain-Groq
-
-\- Groq LLM
-
-\- Pydantic
-
-\- LangGraph
-
-\- Google Colab
-
-
-
-\### Key Learning Outcomes
-
-
-
-\- Creating specialized AI agents.
-
-\- Integrating tools with agents.
-
-\- Implementing intent-based routing.
-
-\- Using conditional edges.
-
-\- Combining workflows with agents.
-
-\- Visualizing and streaming multi-path graph execution.
-
-
-
-\---
-
-
-
-\## 6. Difference Between Part 1 and Part 2
-
-
+## 6. Difference Between Part 1 and Part 2
 
 | Feature | Part 1 | Part 2 |
-
 |---|---|---|
-
 | LLM integration | Yes | Yes |
-
 | Structured output | Yes | Yes |
-
 | Intent classification | Yes | Yes |
-
 | Python routing | Yes | Not the main routing mechanism |
-
 | LangGraph | Yes | Yes |
-
 | Specialized agents | No | Four |
-
 | Tool integration | No | Yes |
-
 | Conditional graph routing | No | Yes |
-
 | Main purpose | Learn workflow fundamentals | Build an agent-based workflow |
-
-
 
 Part 1 demonstrates the fundamentals of workflow construction.
 
-
-
 Part 2 extends those fundamentals by integrating specialized AI agents and tools.
 
+---
 
-
-\---
-
-
-
-\## 7. Repository Structure
-
-
+## 7. Repository Structure
 
 ```text
-
 EcomAgent-AI/
-
 │
-
 ├── Day-6/
-
 │   │
-
-│   ├── task6\_part1.ipynb
-
-│   ├── task6\_part2.ipynb
-
+│   ├── task6_part1.ipynb
+│   ├── task6_part2.ipynb
 │   └── README.md
-
 │
-
 └── ...
-
 ```
 
+---
 
+## 8. Setup and Execution
 
-\---
+### Requirements
 
+- Google Colab account
+- Python
+- Groq API key
+- Required LangChain and LangGraph packages
 
+### API Key Configuration
 
-\## 8. Setup and Execution
-
-
-
-\### Requirements
-
-
-
-\- Google Colab account
-
-\- Python
-
-\- Groq API key
-
-\- Required LangChain and LangGraph packages
-
-
-
-\### API Key Configuration
-
-
-
-Add your `GROQ\_API\_KEY` to Google Colab Secrets.
-
-
+Add your `GROQ_API_KEY` to Google Colab Secrets.
 
 The notebooks retrieve the key using:
 
-
-
 ```python
-
 from google.colab import userdata
 
-
-
-os.environ\["GROQ\_API\_KEY"] = userdata.get("GROQ\_API\_KEY")
-
+os.environ["GROQ_API_KEY"] = userdata.get("GROQ_API_KEY")
 ```
 
+### Execution Order
 
+1. Open `task6_part1.ipynb` in Google Colab.
+2. Execute the cells from top to bottom.
+3. Observe the workflow execution and graph visualization.
+4. Open `task6_part2.ipynb`.
+5. Make sure the required e-commerce tool functions are defined or imported.
+6. Execute the cells from top to bottom.
+7. Test the different customer requests.
 
-\### Execution Order
+---
 
-
-
-1\. Open `task6\_part1.ipynb` in Google Colab.
-
-2\. Execute the cells from top to bottom.
-
-3\. Observe the workflow execution and graph visualization.
-
-4\. Open `task6\_part2.ipynb`.
-
-5\. Make sure the required e-commerce tool functions are defined or imported.
-
-6\. Execute the cells from top to bottom.
-
-7\. Test the different customer requests.
-
-
-
-\---
-
-
-
-\## 9. Current Limitations and Future Improvements
-
-
+## 9. Current Limitations and Future Improvements
 
 The Day 6 implementation establishes the workflow architecture. It is not yet a complete production-ready e-commerce automation system.
 
-
-
 Current limitations:
 
+- The product agent depends on the availability of a working product catalogue tool.
+- Order enquiries are supported, but actual order placement is not yet implemented.
+- Customer support depends on the store policy retrieval tool.
+- Order status requires a working database lookup and customer verification.
+- Persistent conversation memory is not implemented.
+- Human approval and advanced multi-agent supervision are not implemented.
 
+### Future Improvements
 
-\- The product agent depends on the availability of a working product catalogue tool.
+- Integrate a real product database.
+- Connect order management with Google Sheets or a database.
+- Implement actual order creation and confirmation.
+- Add persistent conversation memory.
+- Add human approval before sensitive order actions.
+- Add a supervisor to coordinate multiple agents.
+- Integrate the system with an e-commerce website or WhatsApp.
 
-\- Order enquiries are supported, but actual order placement is not yet implemented.
+---
 
-\- Customer support depends on the store policy retrieval tool.
-
-\- Order status requires a working database lookup and customer verification.
-
-\- Persistent conversation memory is not implemented.
-
-\- Human approval and advanced multi-agent supervision are not implemented.
-
-
-
-\### Future Improvements
-
-
-
-\- Integrate a real product database.
-
-\- Connect order management with Google Sheets or a database.
-
-\- Implement actual order creation and confirmation.
-
-\- Add persistent conversation memory.
-
-\- Add human approval before sensitive order actions.
-
-\- Add a supervisor to coordinate multiple agents.
-
-\- Integrate the system with an e-commerce website or WhatsApp.
-
-
-
-\---
-
-
-
-\## 10. Final Learning Summary
-
-
+## 10. Final Learning Summary
 
 Day 6 introduced the foundations of workflow-based AI systems.
 
-
-
 The key learning was understanding how to combine a fixed workflow with flexible AI agents.
-
-
 
 In EcomAgent AI, we applied these concepts by building:
 
+- A basic workflow using structured output and LangGraph.
+- A specialized agent workflow using conditional routing.
+- Separate agents for product information, order enquiries, customer support and order status.
 
-
-\- A basic workflow using structured output and LangGraph.
-
-\- A specialized agent workflow using conditional routing.
-
-\- Separate agents for product information, order enquiries, customer support and order status.
-
-
-
-\*\*Main takeaway:\*\*
-
-
+**Main takeaway:**
 
 A workflow controls the overall execution path, while specialized AI agents handle the tasks that require intelligent decision-making.
 
-
-
 This forms the foundation for developing a more advanced e-commerce AI automation system in the upcoming workshop sessions.
 
+---
 
-
-\---
-
-
-
-\*\*Project:\*\* EcomAgent AI  
-
-\*\*Workshop:\*\* One Person Company – AI Agents Workshop  
-
-\*\*Day:\*\* 6 – Workflows, Planning and LangGraph  
-
-\*\*Practical Files:\*\* `task6\_part1.ipynb`, `task6\_part2.ipynb`
-
+**Project:** EcomAgent AI  
+**Workshop:** One Person Company – AI Agents Workshop  
+**Day:** 6 – Workflows, Planning and LangGraph  
+**Practical Files:** `task6_part1.ipynb`, `task6_part2.ipynb`
