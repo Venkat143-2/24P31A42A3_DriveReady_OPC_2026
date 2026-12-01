@@ -1,7 +1,4 @@
-# requirements.txt
-langchain
-langchain-groq
 langgraph
-chromadb
+langchain-groq
 python-dotenv
 pydantic
