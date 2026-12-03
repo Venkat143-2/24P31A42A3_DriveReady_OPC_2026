@@ -1,22 +1,52 @@
-product_id,name,color,size,price,stock
-P101,Cotton T-Shirt,Black,S,599,12
-P102,Cotton T-Shirt,Black,M,599,8
-P103,Cotton T-Shirt,Black,L,599,25
-P104,Cotton T-Shirt,Black,XL,599,0
-P105,Cotton T-Shirt,White,M,599,15
-P106,Cotton T-Shirt,White,L,599,10
-P107,Cotton T-Shirt,Navy,L,599,6
-P108,Cotton T-Shirt,Navy,XL,599,4
-P201,Hoodie,Grey,M,1299,9
-P202,Hoodie,Grey,L,1299,7
-P203,Hoodie,Grey,XL,1299,3
-P204,Hoodie,Black,M,1299,5
-P205,Hoodie,Black,L,1299,0
-P301,Denim Jeans,Blue,M,1499,10
-P302,Denim Jeans,Blue,L,1499,6
-P303,Denim Jeans,Black,L,1499,4
-P401,Kurta,Maroon,M,999,14
-P402,Kurta,Maroon,L,999,11
-P403,Kurta,Maroon,XL,999,5
-P404,Kurta,Mustard,S,999,7
-P405,Kurta,Mustard,M,999,9
+
+product_id,name,category,brand,description,price,stock
+P001,Wireless Mouse,Computer Accessories,Logitech,2.4GHz wireless optical mouse,799,25
+P002,Gaming Mouse,Computer Accessories,Redragon,RGB wired gaming mouse with adjustable DPI,1299,15
+P003,Mechanical Keyboard,Computer Accessories,Redragon,RGB mechanical gaming keyboard,2499,10
+P004,Wireless Keyboard,Computer Accessories,Logitech,Compact wireless keyboard,1499,18
+P005,USB Keyboard,Computer Accessories,HP,Full size wired USB keyboard,699,22
+P006,Laptop Stand,Computer Accessories,Portronics,Adjustable aluminium laptop stand,899,20
+P007,Laptop Cooling Pad,Computer Accessories,Portronics,USB powered laptop cooling pad,1199,12
+P008,USB-C Hub,Computer Accessories,Portronics,Multiport USB-C adapter hub,1199,14
+P009,Webcam 1080p,Computer Accessories,Logitech,Full HD USB webcam,1899,8
+P010,Mouse Pad,Computer Accessories,Redragon,Large non-slip gaming mouse pad,399,30
+P011,Bluetooth Headphones,Audio Devices,boAt,Wireless over-ear Bluetooth headphones,1499,18
+P012,Wired Earphones,Audio Devices,Realme,In-ear wired stereo earphones,399,35
+P013,Wireless Earbuds,Audio Devices,Noise,True wireless stereo earbuds,1799,16
+P014,Bluetooth Speaker,Audio Devices,JBL,Portable wireless Bluetooth speaker,2299,9
+P015,Gaming Headset,Audio Devices,HyperX,Over-ear gaming headset with microphone,3499,7
+P016,USB Microphone,Audio Devices,Fifine,USB condenser microphone for streaming,2499,8
+P017,Soundbar,Audio Devices,boAt,Compact Bluetooth TV soundbar,2999,6
+P018,Neckband Earphones,Audio Devices,OnePlus,Wireless Bluetooth neckband earphones,1299,14
+P019,USB-C Fast Charger,Mobile Accessories,Anker,30W USB-C fast charging adapter,999,22
+P020,Wireless Charger,Mobile Accessories,Portronics,Qi wireless charging pad,1299,11
+P021,Power Bank 20000mAh,Mobile Accessories,Ambrane,20000mAh portable fast charging power bank,1799,16
+P022,USB-C Cable,Mobile Accessories,Anker,1 metre USB-C charging cable,299,40
+P023,Lightning Cable,Mobile Accessories,Portronics,Fast charging Lightning cable,399,25
+P024,Phone Holder,Mobile Accessories,Portronics,Adjustable mobile phone desk stand,249,28
+P025,Car Charger,Mobile Accessories,Ambrane,Dual USB car charging adapter,499,20
+P026,Mobile Tripod,Mobile Accessories,Digitek,Adjustable smartphone tripod stand,899,12
+P027,Smart Watch,Wearables,Noise,Fitness and notification smartwatch,1999,12
+P028,Fitness Band,Wearables,boAt,Smart fitness tracking band,1499,15
+P029,Smart Watch Pro,Wearables,Amazfit,Advanced smartwatch with health tracking,4999,5
+P030,Smart Glasses,Wearables,Ray-Ban,Smart wearable glasses,14999,3
+P031,Portable SSD 500GB,Storage Devices,Samsung,500GB portable solid state drive,4999,8
+P032,Portable SSD 1TB,Storage Devices,SanDisk,1TB external portable SSD,7999,6
+P033,USB Flash Drive 64GB,Storage Devices,SanDisk,64GB USB 3.0 flash drive,499,30
+P034,USB Flash Drive 128GB,Storage Devices,HP,128GB USB 3.2 flash drive,799,22
+P035,MicroSD Card 128GB,Storage Devices,Samsung,128GB high speed microSD memory card,999,18
+P036,External HDD 1TB,Storage Devices,WD,1TB portable external hard disk,4299,7
+P037,WiFi Router,Networking,TP-Link,Dual band wireless WiFi router,1799,10
+P038,WiFi Range Extender,Networking,TP-Link,Wireless network range extender,1499,9
+P039,Gigabit Ethernet Switch,Networking,D-Link,8 port gigabit network switch,1999,8
+P040,USB WiFi Adapter,Networking,TP-Link,USB wireless network adapter,699,20
+P041,Gaming Controller,Gaming Accessories,Redgear,Wireless PC gaming controller,1599,10
+P042,Gaming Keyboard,Gaming Accessories,Logitech,RGB mechanical gaming keyboard,3499,6
+P043,Gaming Mouse Pad,Gaming Accessories,HyperX,Extended gaming mouse pad,899,12
+P044,USB Game Controller,Gaming Accessories,Ant Esports,Wired PC game controller,999,14
+P045,Smart LED Bulb,Smart Devices,Wipro,WiFi enabled smart LED bulb,499,25
+P046,Smart Plug,Smart Devices,TP-Link,WiFi enabled smart power plug,899,12
+P047,Smart Security Camera,Smart Devices,CP Plus,Indoor WiFi security camera,2499,7
+P048,USB-C Fast Charger 65W,Power Accessories,Anker,65W USB-C laptop and phone charger,2499,9
+P049,Surge Protector,Power Accessories,GM,Universal surge protection power strip,799,16
+P050,UPS 600VA,Power Accessories,APC,600VA backup power supply for electronics,3999,5
